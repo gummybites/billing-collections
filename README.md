@@ -2,6 +2,21 @@
 
 A small business issues invoices, records payments and sends statements of account. All sample data is made up.
 
+## Screenshots
+All names and amounts are made up.
+
+**Invoices**
+![Invoice list with balances and status](docs/screenshots/invoices.png)
+
+**Payments**
+![An invoice with a partial payment and the payment form](docs/screenshots/payment.png)
+
+**Aging report**
+![Open balances by age](docs/screenshots/aging.png)
+
+**Statement of account (PDF)**
+![Statement of account for one customer](docs/screenshots/statement.png)
+
 ## Features
 - Customers and invoices, with sequential document numbers (`INV-000001`, `OR-000001`)
 - Partial payments, with a rule that blocks collecting more than the open balance
