@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Customers')}"></head>
+<body>
+<th:block th:replace="~{layout :: nav}"></th:block>
+<main class="container">
+  <form class="card card-body mb-4" method="post" th:action="@{/customers}" sec:authorize="hasAnyRole('ADMIN','BILLING')">
+    <h2 class="h6">New customer</h2>
+    <div class="row g-2">
+      <div class="col-md-4"><label class="form-label" for="name">Name</label><input class="form-control" id="name" name="name" maxlength="150" required></div>
+      <div class="col-md-5"><label class="form-label" for="address">Address</label><input class="form-control" id="address" name="address" maxlength="255"></div>
+      <div class="col-md-3"><label class="form-label" for="email">Email</label><input class="form-control" type="email" id="email" name="email" maxlength="150"></div>
+    </div>
+    <div class="mt-3"><button class="btn btn-primary">Add customer</button></div>
+  </form>
+  <table class="table table-striped data-table">
+    <thead><tr><th>Name</th><th>Address</th><th>Email</th><th>Statement</th></tr></thead>
+    <tbody>
+      <tr th:each="c : ${customers}">
+        <td th:text="${c.name}"></td><td th:text="${c.address}"></td><td th:text="${c.email}"></td>
+        <td><a th:href="@{/customers/{id}/statement(id=${c.id})}" target="_blank">Open PDF</a></td>
+      </tr>
+    </tbody>
+  </table>
+</main>
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>

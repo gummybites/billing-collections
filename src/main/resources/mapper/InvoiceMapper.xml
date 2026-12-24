@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kberdensen.billing.mapper.InvoiceMapper">
+  <sql id="select">
+    SELECT i.*, c.name AS customer_name FROM invoices i JOIN customers c ON c.id = i.customer_id
+  </sql>
+
+  <!-- Balance as of a date counts only the payments dated on or before it. -->
+  <sql id="openAsOf">
+    SELECT i.id, i.invoice_no, i.customer_id, c.name AS customer_name, i.issue_date, i.due_date,
+           i.description, i.amount, i.voided,
+           COALESCE((SELECT SUM(p.amount) FROM payments p
+                     WHERE p.invoice_id = i.id AND p.payment_date &lt;= #{asOf}), 0) AS paid_amount
+    FROM invoices i JOIN customers c ON c.id = i.customer_id
+    WHERE i.voided = FALSE AND i.issue_date &lt;= #{asOf}
+      AND i.amount &gt; COALESCE((SELECT SUM(p.amount) FROM payments p
+                     WHERE p.invoice_id = i.id AND p.payment_date &lt;= #{asOf}), 0)
+  </sql>
+
+  <select id="findAll" resultType="com.kberdensen.billing.model.Invoice">
+    <include refid="select"/> ORDER BY i.id DESC
+  </select>
+
+  <select id="findById" resultType="com.kberdensen.billing.model.Invoice">
+    <include refid="select"/> WHERE i.id = #{id}
+  </select>
+
+  <select id="findOpenByCustomer" resultType="com.kberdensen.billing.model.Invoice">
+    <include refid="openAsOf"/> AND i.customer_id = #{customerId} ORDER BY i.issue_date, i.id
+  </select>
+
+  <select id="findOpen" resultType="com.kberdensen.billing.model.Invoice">
+    <include refid="openAsOf"/> ORDER BY c.name, i.due_date
+  </select>
+
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    INSERT INTO invoices (invoice_no, customer_id, issue_date, due_date, description, amount)
+    VALUES (#{invoiceNo}, #{customerId}, #{issueDate}, #{dueDate}, #{description}, #{amount})
+  </insert>
+
+  <!-- The check and the write are one statement, so two cashiers cannot both collect the same balance. -->
+  <update id="applyPayment">
+    UPDATE invoices SET paid_amount = paid_amount + #{amount}
+    WHERE id = #{id} AND voided = FALSE AND paid_amount + #{amount} &lt;= amount
+  </update>
+
+  <update id="voidInvoice">
+    UPDATE invoices SET voided = TRUE WHERE id = #{id} AND voided = FALSE AND paid_amount = 0
+  </update>
+
+  <insert id="insertPayment" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    INSERT INTO payments (receipt_no, invoice_id, payment_date, amount, method, reference, received_by)
+    VALUES (#{receiptNo}, #{invoiceId}, #{paymentDate}, #{amount}, #{method}, #{reference}, #{receivedBy})
+  </insert>
+
+  <select id="findPayments" resultType="com.kberdensen.billing.model.Payment">
+    SELECT * FROM payments WHERE invoice_id = #{invoiceId} ORDER BY payment_date, id
+  </select>
+</mapper>

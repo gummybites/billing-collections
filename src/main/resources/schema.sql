@@ -1,0 +1,39 @@
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password_hash VARCHAR(100) NOT NULL,
+  role VARCHAR(20) NOT NULL
+);
+CREATE TABLE IF NOT EXISTS customers (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  address VARCHAR(255),
+  email VARCHAR(150)
+);
+CREATE TABLE IF NOT EXISTS document_sequences (
+  doc_type VARCHAR(10) PRIMARY KEY,
+  next_value BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS invoices (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  invoice_no VARCHAR(20) NOT NULL UNIQUE,
+  customer_id BIGINT NOT NULL,
+  issue_date DATE NOT NULL,
+  due_date DATE NOT NULL,
+  description VARCHAR(255) NOT NULL,
+  amount DECIMAL(14,2) NOT NULL,
+  paid_amount DECIMAL(14,2) NOT NULL DEFAULT 0,
+  voided BOOLEAN NOT NULL DEFAULT FALSE,
+  FOREIGN KEY (customer_id) REFERENCES customers(id)
+);
+CREATE TABLE IF NOT EXISTS payments (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  receipt_no VARCHAR(20) NOT NULL UNIQUE,
+  invoice_id BIGINT NOT NULL,
+  payment_date DATE NOT NULL,
+  amount DECIMAL(14,2) NOT NULL,
+  method VARCHAR(20) NOT NULL,
+  reference VARCHAR(100),
+  received_by VARCHAR(50) NOT NULL,
+  FOREIGN KEY (invoice_id) REFERENCES invoices(id)
+);

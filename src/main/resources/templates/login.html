@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Sign in')}"></head>
+<body class="bg-light">
+<div class="container" style="max-width:380px;margin-top:80px">
+  <h1 class="h4 mb-3">Billing &amp; Collections</h1>
+  <div class="alert alert-danger" th:if="${param.error}">Wrong username or password.</div>
+  <form method="post" th:action="@{/login}">
+    <label class="form-label" for="username">Username</label>
+    <input class="form-control mb-3" id="username" name="username" required autofocus>
+    <label class="form-label" for="password">Password</label>
+    <input class="form-control mb-3" id="password" name="password" type="password" required>
+    <button class="btn btn-primary w-100">Sign in</button>
+  </form>
+</div>
+</body>
+</html>

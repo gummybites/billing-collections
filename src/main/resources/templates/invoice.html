@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head(${invoice.invoiceNo})}"></head>
+<body>
+<th:block th:replace="~{layout :: nav}"></th:block>
+<main class="container">
+  <h1 class="h4"><span th:text="${invoice.invoiceNo}"></span> <span class="badge bg-secondary" th:text="${invoice.status}"></span></h1>
+  <p><span th:text="${invoice.customerName}"></span> · <span th:text="${invoice.description}"></span><br>
+     Issued <span th:text="${invoice.issueDate}"></span>, due <span th:text="${invoice.dueDate}"></span></p>
+  <p>Amount <b th:text="${#numbers.formatDecimal(invoice.amount, 1, 'COMMA', 2, 'POINT')}"></b> ·
+     Paid <b th:text="${#numbers.formatDecimal(invoice.paidAmount, 1, 'COMMA', 2, 'POINT')}"></b> ·
+     Balance <b th:text="${#numbers.formatDecimal(invoice.balance, 1, 'COMMA', 2, 'POINT')}"></b></p>
+
+  <div sec:authorize="hasAnyRole('ADMIN','CASHIER')">
+    <form class="card card-body mb-4" th:if="${invoice.balance.signum() > 0}" method="post" th:action="@{/invoices/{id}/payments(id=${invoice.id})}">
+      <h2 class="h6">Record payment</h2>
+      <div class="row g-2">
+        <div class="col-md-3"><label class="form-label" for="paymentDate">Date</label>
+          <input class="form-control" type="date" id="paymentDate" name="paymentDate" th:value="${today}" required></div>
+        <div class="col-md-3"><label class="form-label" for="amount">Amount</label>
+          <input class="form-control" type="number" step="0.01" min="0.01" id="amount" name="amount" required></div>
+        <div class="col-md-3"><label class="form-label" for="method">Method</label>
+          <select class="form-select" id="method" name="method">
+            <option value="CASH">Cash</option><option value="CHECK">Check</option>
+            <option value="BANK">Bank transfer</option><option value="EWALLET">E-wallet</option>
+          </select></div>
+        <div class="col-md-3"><label class="form-label" for="reference">Reference</label>
+          <input class="form-control" id="reference" name="reference" maxlength="100"></div>
+      </div>
+      <div class="mt-3"><button class="btn btn-primary">Record payment</button></div>
+    </form>
+  </div>
+
+  <h2 class="h6">Payments</h2>
+  <table class="table">
+    <thead><tr><th>Receipt</th><th>Date</th><th>Method</th><th>Reference</th><th>Received by</th><th class="amount">Amount</th></tr></thead>
+    <tbody>
+      <tr th:each="p : ${payments}">
+        <td th:text="${p.receiptNo}"></td><td th:text="${p.paymentDate}"></td><td th:text="${p.method}"></td>
+        <td th:text="${p.reference}"></td><td th:text="${p.receivedBy}"></td>
+        <td class="amount" th:text="${#numbers.formatDecimal(p.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+      </tr>
+      <tr th:if="${payments.isEmpty()}"><td colspan="6" class="text-muted">No payments yet.</td></tr>
+    </tbody>
+  </table>
+
+  <form sec:authorize="hasRole('ADMIN')" th:if="${!invoice.voided and invoice.paidAmount.signum() == 0}"
+        method="post" th:action="@{/invoices/{id}/void(id=${invoice.id})}">
+    <button class="btn btn-outline-danger">Void invoice</button>
+  </form>
+</main>
+</body>
+</html>
