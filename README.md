@@ -28,6 +28,8 @@ Create an empty database and user, set `DB_URL`, `DB_USER`, `DB_PASSWORD` and `A
 
     java -jar target/billing-collections-1.0.0.jar --spring.profiles.active=mysql
 
+To run the tests on MySQL, set `TEST_DB_URL` (an empty test database), `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`, then run `mvn test`. Tested on MySQL 8.0.
+
 ## Database
     customers 1──* invoices 1──* payments
     users                document_sequences
